@@ -19,9 +19,7 @@ fun MainViewController() = ComposeUIViewController {
             )
         },
         onBackPress = {
-            exit(
-                arg0 = 0
-            )
+            exit(0)
         }
     )
 }

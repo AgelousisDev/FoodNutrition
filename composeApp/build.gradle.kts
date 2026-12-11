@@ -1,4 +1,3 @@
-import com.android.build.api.dsl.ApplicationExtension
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
@@ -6,7 +5,7 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.androidLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     //alias(libs.plugins.composeHotReload)
@@ -29,9 +28,19 @@ kotlin {
     compilerOptions {
         freeCompilerArgs.add("-Xcontext-parameters")
     }
-    androidTarget {
+    android {
+        namespace = "com.agelousis.foodnutrition.composeapp"
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
+        minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
+        }
+        androidResources {
+            enable = true
         }
     }
     
@@ -137,32 +146,7 @@ dependencies {
     add("kspJvm", libs.ktorfit.ksp)
 }
 
-extensions.configure<ApplicationExtension>("android") {
-    namespace = "com.agelousis.foodnutrition"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
 
-    defaultConfig {
-        applicationId = "com.agelousis.foodnutrition"
-        minSdk = libs.versions.android.minSdk.get().toInt()
-        targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
-    }
-    packaging {
-        resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
-    buildTypes {
-        getByName("release") {
-            isMinifyEnabled = false
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-}
 
 compose.desktop {
     application {
@@ -207,10 +191,15 @@ ktorfit {
     compilerPluginVersion.set("2.3.5")
 }
 
-tasks.matching { it.name == "kspKotlinJvm" }.configureEach {
-    dependsOn(tasks.matching { it.name == "kspCommonMainKotlinMetadata" })
-}
-
-tasks.matching { it.name == "kspKotlinAndroid" }.configureEach {
+tasks.matching { 
+    it.name == "kspKotlinJvm" || 
+    it.name == "kspKotlinAndroid" || 
+    it.name == "kspKotlinIosArm64" || 
+    it.name == "kspKotlinIosSimulatorArm64" ||
+    it.name == "compileKotlinIosArm64" ||
+    it.name == "compileKotlinIosSimulatorArm64" ||
+    it.name == "compileAndroidMain" ||
+    it.name == "kspAndroidMain"
+}.configureEach {
     dependsOn(tasks.matching { it.name == "kspCommonMainKotlinMetadata" })
 }
